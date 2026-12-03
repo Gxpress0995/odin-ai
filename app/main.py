@@ -1,3 +1,4 @@
+import logging
 from contextlib import asynccontextmanager
 
 import httpx
@@ -6,14 +7,27 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
+from app.agent.graph import OdinAgent
+from app.agent.llm import make_chat_model
+from app.api.chat import router as chat_router
 from app.api.health import router as health_router
 from app.clients.hrms import HrmsClient
 from app.config import get_settings
+from app.log import setup_logging
+
+log = logging.getLogger(__name__)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     s = get_settings()
+    setup_logging(s.log_level)
+    try:
+        app.state.agent = OdinAgent(make_chat_model(s), s)
+    except RuntimeError as e:  # API key missing: serve /health, /chat returns 503
+        log.warning("agent disabled: %s", e)
+        app.state.agent = None
+
     async with httpx.AsyncClient(
         base_url=s.django_base_url,
         timeout=s.django_timeout_s,
@@ -42,6 +56,7 @@ def create_app() -> FastAPI:
     )
 
     app.include_router(health_router)
+    app.include_router(chat_router)
     return app
 
 
