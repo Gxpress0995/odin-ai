@@ -20,6 +20,7 @@ class Settings(BaseSettings):
 
     django_base_url: str = "http://127.0.0.1:8000"
     django_timeout_s: float = 10.0
+    django_max_pages: int = 10
 
     timezone: str = "Asia/Kolkata"
     cors_origins: list[str] = ["http://localhost:5173"]
