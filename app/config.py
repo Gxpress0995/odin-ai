@@ -2,7 +2,7 @@ from functools import lru_cache
 from typing import Literal
 from zoneinfo import ZoneInfo
 
-from pydantic import field_validator
+from pydantic import Field, field_validator, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -23,7 +23,19 @@ class Settings(BaseSettings):
     django_max_pages: int = 10
 
     timezone: str = "Asia/Kolkata"
-    cors_origins: list[str] = ["http://localhost:5173"]
+    # Month the leave year starts (Main-Backend's leave-year anchor). April = 4.
+    leave_year_start_month: int = Field(default=4, ge=1, le=12)
+    cors_origins: list[str] = ["http://localhost:5173", "http://localhost:5174"]
+        # LLM
+    llm_provider: Literal["groq", "gemini"] = "groq"
+    llm_model: str = "openai/gpt-oss-120b"
+    groq_api_key: SecretStr | None = None
+    google_api_key: SecretStr | None = None
+    llm_temperature: float = 0.0
+    llm_max_tokens: int = 2048
+    llm_timeout_s: float = 60.0
+    llm_max_tool_rounds: int = Field(default=5, ge=1, le=10)
+    llm_max_history: int = Field(default=20, ge=0, le=100)  # prior messages kept
 
     @field_validator("django_base_url")
     @classmethod
