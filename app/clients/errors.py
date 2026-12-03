@@ -12,7 +12,7 @@ class HrmsError(Exception):
         super().__init__(f"{type(self).__name__} status={status} detail={detail!r}")
 
 class HrmsBadRequestError(HrmsError):
-    public_message = "The HR system could not proess that request."
+    public_message = "The HR system could not process that request."
 
 class HrmsAuthError(HrmsError):
     public_message = "Your session has expired. Please sign in again."

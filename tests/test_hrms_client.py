@@ -165,6 +165,8 @@ async def test_me_keeps_only_allowlisted_fields(hrms, respx_mock):
         "employee_uuid": "59f66304-693d-428f-8770-624c88378a3a",
         "employee_code": "ODN-EMP01",
         "full_name": "Aarav Mehta",
+        "employment_status": None,
+        "probation_end_date": None,
     }
 
 

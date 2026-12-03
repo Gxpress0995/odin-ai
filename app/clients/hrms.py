@@ -35,6 +35,8 @@ class Principal:
     employee_uuid: str
     employee_code: str
     full_name: str
+    employment_status: str | None = None   # PROBATION / CONFIRMED / NOTICE_PERIOD ...
+    probation_end_date: str | None = None  # "YYYY-MM-DD"
 
 
 class HrmsClient:
@@ -112,6 +114,8 @@ class HrmsClient:
                 employee_uuid=str(data["id"]),
                 employee_code=str(data["employee_id"]),
                 full_name=str(data.get("full_name") or ""),
+                employment_status=data.get("employment_status") or None,
+                probation_end_date=data.get("probation_end_date") or None,
             )
         except (KeyError, TypeError) as e:
             raise HrmsError(200, "unexpected /employees/me/ shape") from e
